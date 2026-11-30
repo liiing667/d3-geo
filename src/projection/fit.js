@@ -3,10 +3,17 @@ import boundsStream from "../path/bounds.js";
 
 function fit(projection, fitBounds, object) {
   var clip = projection.clipExtent && projection.clipExtent();
+  var prevScale = projection.scale(),
+      prevTranslate = projection.translate();
   projection.scale(150).translate([0, 0]);
   if (clip != null) projection.clipExtent(null);
   geoStream(object, projection.stream(boundsStream));
-  fitBounds(boundsStream.result());
+  var b = boundsStream.result();
+  if (b[0][0] < b[1][0] && b[0][1] < b[1][1]) {
+    fitBounds(b);
+  } else {
+    projection.scale(prevScale).translate(prevTranslate);
+  }
   if (clip != null) projection.clipExtent(clip);
   return projection;
 }

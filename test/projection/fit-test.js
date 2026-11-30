@@ -119,36 +119,32 @@ it("projection.fitExtent(…) null geometries - Feature", () => {
   const projection = geoEquirectangular();
   projection.fitExtent([[50, 50], [950, 950]], {type: "Feature", geometry: null});
   const s = projection.scale(), t = projection.translate();
-  assert(!s);
-  assert(isNaN(t[0]));
-  assert(isNaN(t[1]));
+  assert.strictEqual(s, 152.63);
+  assert.deepStrictEqual(t, [480, 250]);
 });
 
 it("projection.fitExtent(…) null geometries - MultiPoint", () => {
   const projection = geoEquirectangular();
   projection.fitExtent([[50, 50], [950, 950]], {type: "MultiPoint", coordinates: []});
   const s = projection.scale(), t = projection.translate();
-  assert(!s);
-  assert(isNaN(t[0]));
-  assert(isNaN(t[1]));
+  assert.strictEqual(s, 152.63);
+  assert.deepStrictEqual(t, [480, 250]);
 });
 
 it("projection.fitExtent(…) null geometries - MultiLineString", () => {
   const projection = geoEquirectangular();
   projection.fitExtent([[50, 50], [950, 950]], {type: "MultiLineString", coordinates: []});
   const s = projection.scale(), t = projection.translate();
-  assert(!s);
-  assert(isNaN(t[0]));
-  assert(isNaN(t[1]));
+  assert.strictEqual(s, 152.63);
+  assert.deepStrictEqual(t, [480, 250]);
 });
 
 it("projection.fitExtent(…) null geometries - MultiPolygon", () => {
   const projection = geoEquirectangular();
   projection.fitExtent([[50, 50], [950, 950]], {type: "MultiPolygon", coordinates: []});
   const s = projection.scale(), t = projection.translate();
-  assert(!s);
-  assert(isNaN(t[0]));
-  assert(isNaN(t[1]));
+  assert.strictEqual(s, 152.63);
+  assert.deepStrictEqual(t, [480, 250]);
 });
 
 it("projection.fitExtent(…) custom projection", () => {
