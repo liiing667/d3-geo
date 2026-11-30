@@ -10,12 +10,13 @@ import PathString from "./string.js";
 export default function(projection, context) {
   let digits = 3,
       pointRadius = 4.5,
+      pointRadiusValue = 4.5,
       projectionStream,
       contextStream;
 
   function path(object) {
     if (object) {
-      if (typeof pointRadius === "function") contextStream.pointRadius(+pointRadius.apply(this, arguments));
+      if (typeof pointRadius === "function") contextStream.pointRadius(pointRadiusValue = +pointRadius.apply(this, arguments));
       stream(object, projectionStream(contextStream));
     }
     return contextStream.result();
@@ -50,13 +51,13 @@ export default function(projection, context) {
   path.context = function(_) {
     if (!arguments.length) return context;
     contextStream = _ == null ? (context = null, new PathString(digits)) : new PathContext(context = _);
-    if (typeof pointRadius !== "function") contextStream.pointRadius(pointRadius);
+    contextStream.pointRadius(pointRadiusValue);
     return path;
   };
 
   path.pointRadius = function(_) {
     if (!arguments.length) return pointRadius;
-    pointRadius = typeof _ === "function" ? _ : (contextStream.pointRadius(+_), +_);
+    pointRadius = typeof _ === "function" ? _ : (contextStream.pointRadius(pointRadiusValue = +_), pointRadiusValue);
     return path;
   };
 
@@ -68,7 +69,10 @@ export default function(projection, context) {
       if (!(d >= 0)) throw new RangeError(`invalid digits: ${_}`);
       digits = d;
     }
-    if (context === null) contextStream = new PathString(digits);
+    if (context === null) {
+      contextStream = new PathString(digits);
+      contextStream.pointRadius(pointRadiusValue);
+    }
     return path;
   };
 
