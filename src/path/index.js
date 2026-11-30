@@ -27,6 +27,7 @@ export default function(projection, context) {
   };
 
   path.measure = function(object) {
+    pathMeasure.projection = projection;
     stream(object, projectionStream(pathMeasure));
     return pathMeasure.result();
   };
