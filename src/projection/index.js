@@ -3,7 +3,7 @@ import clipCircle from "../clip/circle.js";
 import clipRectangle from "../clip/rectangle.js";
 import compose from "../compose.js";
 import identity from "../identity.js";
-import {cos, degrees, radians, sin, sqrt} from "../math.js";
+import {cos, degrees, radians, sin, sqrt, tau} from "../math.js";
 import {rotateRadians} from "../rotation.js";
 import {transformer} from "../transform.js";
 import {fitExtent, fitSize, fitWidth, fitHeight} from "./fit.js";
@@ -83,7 +83,13 @@ export function projectionMutator(projectAt) {
 
   function invert(point) {
     point = projectRotateTransform.invert(point[0], point[1]);
-    return point && [point[0] * degrees, point[1] * degrees];
+    if (point) {
+      // Normalize the longitude to be within 180° of the projection centre,
+      // so that the inverted result stays on the same "world copy" and does
+      // not flip sign when the point is near the antimeridian (±180°).
+      point[0] = point[0] - tau * Math.round((point[0] - lambda) / tau);
+      return [point[0] * degrees, point[1] * degrees];
+    }
   }
 
   projection.stream = function(stream) {
