@@ -1,7 +1,7 @@
 import {Adder} from "d3-array";
 import {areaStream, areaRingSum} from "./area.js";
 import {cartesian, cartesianCross, cartesianNormalizeInPlace, spherical} from "./cartesian.js";
-import {abs, degrees, epsilon, radians} from "./math.js";
+import {abs, degrees, epsilon, pi, radians} from "./math.js";
 import stream from "./stream.js";
 
 var lambda0, phi0, lambda1, phi1, // bounds
@@ -11,6 +11,7 @@ var lambda0, phi0, lambda1, phi1, // bounds
     deltaSum,
     ranges,
     range;
+var tau = 2 * pi;
 
 var boundsStream = {
   point: boundsPoint,
@@ -28,9 +29,16 @@ var boundsStream = {
     boundsStream.point = boundsPoint;
     boundsStream.lineStart = boundsLineStart;
     boundsStream.lineEnd = boundsLineEnd;
-    if (areaRingSum < 0) lambda0 = -(lambda1 = 180), phi0 = -(phi1 = 90);
-    else if (deltaSum > epsilon) phi1 = 90;
-    else if (deltaSum < -epsilon) phi0 = -90;
+    if (areaRingSum < 0 && areaRingSum > -tau / 2) {
+      // Clockwise ring whose complement exceeds a hemisphere — full-world bounds.
+      lambda0 = -(lambda1 = 180), phi0 = -(phi1 = 90);
+    } else if (deltaSum > epsilon) {
+      // Ring wraps eastward — encloses north pole.
+      phi1 = 90;
+    } else if (deltaSum < -epsilon) {
+      // Ring wraps westward — encloses south pole.
+      phi0 = -90;
+    }
     range[0] = lambda0, range[1] = lambda1;
   },
   sphere: function() {
